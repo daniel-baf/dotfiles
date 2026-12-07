@@ -21,6 +21,7 @@
         "custom/numlock",
         "pulseaudio",
         "battery",
+        "custom/hyprscreen",
         "custom/idle",
         "custom/notifications",
         "custom/theme-toggle",
@@ -129,6 +130,20 @@
         "signal": 9,
         "on-click": "~/.config/hypr/scripts/idle-lock.sh toggle",
         "on-click-right": "~/.config/hypr/scripts/idle-lock.sh menu",
+        "tooltip": true
+    },
+
+    // Brillo y luz azul (hyprscreen): click alterna, click derecho abre la app,
+    // scroll cambia el brillo. RTMIN+10 refresca el módulo al instante.
+    "custom/hyprscreen": {
+        "exec": "hyprscreen status --waybar",
+        "return-type": "json",
+        "interval": 10,
+        "signal": 10,
+        "on-click": "hyprscreen toggle; pkill -RTMIN+10 waybar",
+        "on-click-right": "hyprscreen-gui",
+        "on-scroll-up": "hyprscreen brightness +5; pkill -RTMIN+10 waybar",
+        "on-scroll-down": "hyprscreen brightness -5; pkill -RTMIN+10 waybar",
         "tooltip": true
     },
 

@@ -90,6 +90,28 @@ install_aur() {
     fi
 }
 
+# install_github_pkg <pkgname> <https repo url> -- apps propias (no están en el
+# AUR): clona el repo y construye su PKGBUILD (packaging/aur/<pkgname>/) con
+# makepkg. Si ya está instalado se omite; UPDATE_GITHUB_PKGS=1 lo reconstruye
+# para actualizarlo a lo último de GitHub. Nunca aborta el script.
+install_github_pkg() {
+    local pkg="$1" url="$2" tmp
+    if have_pkg "$pkg" && [ "${UPDATE_GITHUB_PKGS:-0}" != "1" ]; then
+        say "==> $pkg ya está instalado (UPDATE_GITHUB_PKGS=1 para actualizar)." \
+            "==> $pkg is already installed (UPDATE_GITHUB_PKGS=1 to update)."
+        return 0
+    fi
+    tmp="$(mktemp -d)"
+    if git clone --depth 1 "$url" "$tmp/src" \
+        && (cd "$tmp/src/packaging/aur/$pkg" && makepkg -si --noconfirm --needed); then
+        say "==> $pkg instalado." "==> $pkg installed."
+    else
+        say "==> No se pudo instalar '$pkg'. Hazlo a mano: git clone $url && cd packaging/aur/$pkg && makepkg -si" \
+            "==> Could not install '$pkg'. Do it manually: git clone $url && cd packaging/aur/$pkg && makepkg -si"
+    fi
+    rm -rf "$tmp"
+}
+
 ensure_nvm_node() {
     # Instala Node vía nvm (dentro de $HOME, sin sudo) la primera vez que se
     # necesita, y lo deja disponible para el resto de esta corrida del
@@ -207,6 +229,17 @@ paru -S --needed --noconfirm walker wlogout nwg-displays pwvucontrol \
     elephant-bin elephant-desktopapplications-bin elephant-calc-bin \
     elephant-runner-bin elephant-files-bin elephant-clipboard-bin \
     elephant-bluetooth-bin
+
+# ---------------------------------------------------------------------------
+# 2b. Apps propias: hyprscreen (brillo y luz azul con horarios, Waybar
+#     custom/hyprscreen + daemon en el autostart de Hyprland) y hyprtablet
+#     (mapear la tableta a un monitor). Rust + GTK4/libadwaita, se construyen
+#     desde GitHub con makepkg (el AUR tiene el registro cerrado).
+# ---------------------------------------------------------------------------
+say "==> Instalando hyprscreen y hyprtablet..." "==> Installing hyprscreen and hyprtablet..."
+sudo pacman -S --needed --noconfirm cargo gtk4 libadwaita
+install_github_pkg hyprscreen-git https://github.com/daniel-baf/hyprscreen
+install_github_pkg hyprtablet-git https://github.com/daniel-baf/hyprtablet
 
 # ---------------------------------------------------------------------------
 # 3a. NetworkManager y sincronización horaria
