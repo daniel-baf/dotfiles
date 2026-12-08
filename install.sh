@@ -493,20 +493,19 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# 3k. Curva de ventiladores NVIDIA (opcional) -- GPUFanControlState es una
-#     escritura privilegiada de NV-CONTROL: como usuario normal nvidia-settings
-#     solo puede leerla. El instalador copia el script a /usr/local/sbin y crea
-#     una regla de sudoers NOPASSWD solo para ese script; Hyprland lo arranca
-#     en cada login (ver hyprland.lua). En laptops el script se auto-omite
-#     porque el fan del dGPU lo maneja el EC. Detalles: docs/nvidia/fan-curve.md.
+# 3k. Curva de ventiladores NVIDIA (opcional) -- LACT: un daemon root
+#     (lactd) que aplica la curva por NVML, así que funciona en Wayland sin
+#     Xwayland ni sudoers. La curva vive en nvidia/lact/config.yaml. En
+#     laptops el script se auto-omite porque el fan del dGPU lo maneja el EC.
+#     Detalles: docs/nvidia/fan-curve.md.
 # ---------------------------------------------------------------------------
 if command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi -L 2>/dev/null | grep -q '^GPU'; then
-    if ask_yn "¿Configurar la curva de ventiladores de la GPU NVIDIA (nvidia-settings + sudoers + autostart)? [s/N]: " \
-              "Configure the NVIDIA GPU fan curve (nvidia-settings + sudoers + autostart)? [y/N]: "; then
-        bash "$DOTFILES_DIR/nvidia/install-nvidia-fan.sh"
+    if ask_yn "¿Configurar la curva de ventiladores de la GPU NVIDIA (LACT)? [s/N]: " \
+              "Configure the NVIDIA GPU fan curve (LACT)? [y/N]: "; then
+        bash "$DOTFILES_DIR/nvidia/install-lact.sh"
     else
-        say "==> Saltado. Podés correrlo cuando quieras: nvidia/install-nvidia-fan.sh" \
-            "==> Skipped. You can run it whenever you want: nvidia/install-nvidia-fan.sh"
+        say "==> Saltado. Podés correrlo cuando quieras: nvidia/install-lact.sh" \
+            "==> Skipped. You can run it whenever you want: nvidia/install-lact.sh"
     fi
 else
     say "==> No detecté GPU NVIDIA con driver propietario: se omite la curva de fans." \

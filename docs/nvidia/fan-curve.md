@@ -1,111 +1,108 @@
-# Curva de ventiladores de la GPU NVIDIA en Hyprland (Wayland)
+# Curva de ventiladores de la GPU NVIDIA en Hyprland (Wayland) — LACT
 
-> Punto de partida: *"`nvidia-settings` sin sudo no me deja cambiar la
-> velocidad del fan, y `sudo nvidia-settings` falla con `Authorization
-> required` / `The control display is undefined`."*
+> Punto de partida: *"`nvidia-settings` no me deja cambiar la velocidad del
+> fan (`Failed to Enable GPU Fan Settings!`), y `sudo nvidia-settings` falla
+> con `Authorization required` / `The control display is undefined`."*
 
-## Por qué falla cada cosa
+Solo para la PC de escritorio (GTX 1070). En la Legion el fan del dGPU lo
+maneja el EC: ver `legion/` y `docs/legion/thermal.md`.
+
+## Por qué no `nvidia-settings`
 
 | Intento | Error | Causa |
 |---------|-------|-------|
-| `nvidia-settings` (usuario) | el control del fan aparece deshabilitado o el valor no cambia | `GPUFanControlState` y `GPUTargetFanSpeed` son **escrituras privilegiadas** de NV-CONTROL. Sin root se pueden leer, no escribir. |
-| `sudo nvidia-settings` | `Authorization required, but no authorization protocol specified` + `The control display is undefined` | `sudo` resetea el entorno: `DISPLAY` y `XAUTHORITY` no se heredan. `nvidia-settings` cae al display por defecto (`:0`, el Xorg del greeter de SDDM), que sí exige cookie → falla la autenticación y después se queda sin display. |
+| `nvidia-settings` (usuario) | `Failed to Enable GPU Fan Settings!` | El control de fan va por NV-CONTROL, una extensión de **X11**. En Wayland solo existe el Xwayland de Hyprland, y además `GPUFanControlState` es una escritura privilegiada (root + Coolbits). |
+| `sudo nvidia-settings` | `Authorization required, but no authorization protocol specified` + `The control display is undefined` | `sudo` no hereda `DISPLAY`/`XAUTHORITY`: root no puede abrir el display de la sesión. |
 
-En Wayland no hay un Xorg de sesión: el único display X es el **Xwayland** que
-levanta Hyprland (normalmente `:1`, pero el número puede cambiar). Hay que
-pasarle ese display explícitamente con `-c`.
+Antes este repo lo resolvía con un script root (`nvidia-fan-curve.sh`) +
+regla de sudoers + autostart en Hyprland apuntando al Xwayland. Era frágil
+(número de display, cookies de X) y se reemplazó por LACT.
 
-## Solución instalada
+## Cómo funciona LACT
 
-Todo lo aplica `nvidia/install-nvidia-fan.sh` (idempotente), que corre
-opcionalmente desde `install.sh` si detecta una GPU NVIDIA con `nvidia-smi`:
+[LACT](https://github.com/ilya-zlobintsev/LACT) (paquete `lact`, repos
+oficiales) tiene dos partes:
 
-1. Copia `nvidia/nvidia-fan-curve.sh` a `/usr/local/sbin/nvidia-fan-curve.sh`
-   (`root:root`, 755).
-2. Crea `/etc/sudoers.d/nvidia-fan-curve`:
+- **`lactd`**: servicio systemd que corre como root desde el arranque. Habla
+  con el driver por **NVML** (la misma librería que `nvidia-smi`), no por X,
+  así que funciona igual en Wayland, en X11 o sin sesión gráfica. Cada
+  `interval_ms` lee la temperatura y ajusta el fan según la curva.
+- **`lact`**: la GUI (y `lact cli`). No toca el hardware: le pide los cambios
+  a `lactd` por un socket. Pueden usarla los usuarios del grupo `wheel`
+  (`admin_group` en la config), sin contraseña.
 
-   ```
-   <usuario> ALL=(root) NOPASSWD: /usr/local/sbin/nvidia-fan-curve.sh
-   ```
+Toda la configuración vive en `/etc/lact/config.yaml`; `lactd` la escribe
+cuando cambiás algo en la GUI y la vuelve a aplicar en cada arranque. Al
+parar el servicio, el fan vuelve al control automático del firmware.
 
-   Solo habilita **ese** script, que es de root y el usuario no puede editar,
-   así que no equivale a `NOPASSWD: ALL`.
-3. Hyprland lo arranca en cada login (`hypr/.config/hypr/hyprland.lua`):
-   `pkill` del proceso viejo y `sudo -n` del script en background. `-n` evita
-   que sudo intente pedir contraseña en un login sin terminal.
+## En este repo
 
-El script detecta el display de Xwayland solo (por la línea de comandos del
-proceso `Xwayland`), aplica la curva cada 5 s y, al salir (logout, Ctrl+C,
-`pkill`), devuelve el control al firmware con `GPUFanControlState=0`.
+| Archivo | Qué es |
+|---------|--------|
+| `nvidia/lact/config.yaml` | Copia versionada de `/etc/lact/config.yaml` |
+| `nvidia/install-lact.sh` | Instalador idempotente (lo ofrece `install.sh`) |
+
+`nvidia/install-lact.sh`:
+
+1. Verifica GPU NVIDIA con driver propietario; en laptops se omite
+   (`chassis_type` 8/9/10/14, forzar con `LACT_FORCE=1`).
+2. Instala `lact` y habilita `lactd`.
+3. Borra la curva vieja (`/usr/local/sbin/nvidia-fan-curve.sh` y
+   `/etc/sudoers.d/nvidia-fan-curve`) si sigue instalada, para que no pelee
+   con LACT por el fan.
+4. Copia `nvidia/lact/config.yaml` a `/etc/lact/config.yaml`. La config está
+   indexada por el ID PCI de la GPU (`10DE:1B81-1458:3772-0000:01:00.0` =
+   GTX 1070 Gigabyte); si la PC tiene otra GPU, reescribe el ID para que la
+   curva aplique igual. Si ya había otra config, deja un
+   `config.yaml.bak-<fecha>` al lado.
+5. Reinicia `lactd` y muestra temperatura y fan.
 
 ## Curva
 
+Interpolada linealmente entre puntos (`mode: curve`, `temperature_key: edge`):
+
 | Temp GPU | Fan |
 |----------|-----|
-| ≤ 49 °C  | 30 % |
-| ≤ 59 °C  | 42 % |
-| ≤ 69 °C  | 55 % |
-| ≤ 77 °C  | 70 % |
-| ≤ 84 °C  | 85 % |
-| > 84 °C  | 100 % |
+| 40 °C | 30 % |
+| 50 °C | 35 % |
+| 60 °C | 50 % |
+| 70 °C | 75 % |
+| 80 °C | 100 % |
 
-Al **bajar** de escalón se exigen 3 °C de margen (histéresis) para que el fan
-no oscile cuando la temperatura queda justo en un umbral. El mínimo es 30 %:
-más silencioso que eso no compensa en una GTX 1070 (Pascal) y evita el
-vaivén de los modos "zero fan".
+`spindown_delay_ms: 5000` espera 5 s antes de bajar el fan y
+`change_threshold: 2` ignora cambios de menos de 2 °C, para que no oscile.
 
 ## Uso
 
 ```bash
-# Aplicar un solo ajuste (debug)
-sudo /usr/local/sbin/nvidia-fan-curve.sh --once
-
-# Ver display, temperatura, estado del control y % del fan (no necesita root)
-/usr/local/sbin/nvidia-fan-curve.sh --status
-
-# Arrancar el loop a mano (lo normal es que lo haga Hyprland)
-sudo /usr/local/sbin/nvidia-fan-curve.sh &
-
-# Devolver el control al firmware
-sudo /usr/local/sbin/nvidia-fan-curve.sh --reset
+lact                               # GUI: elegir la GPU -> Thermals
+lact cli stats                     # temperatura, fan y modo actual
+nvidia/install-lact.sh --save      # traer al repo la curva editada en la GUI
+nvidia/install-lact.sh             # aplicar la curva del repo al sistema
 ```
 
-Variables útiles: `NVIDIA_FAN_DISPLAY`, `NVIDIA_FAN_INTERVAL`,
-`NVIDIA_FAN_GPU`, `NVIDIA_FAN_FORCE`.
+Después de `--save`, commiteá `nvidia/lact/config.yaml`.
 
 ## Verificación
 
 ```bash
-nvidia-settings -q fans                                  # ¿cuántos fans ve el driver?
-nvidia-settings -q '[gpu:0]/GPUFanControlState'          # 1 = curva propia, 0 = firmware
-nvidia-settings -q '[fan:0]/GPUTargetFanSpeed'           # % objetivo
+systemctl status lactd
+lact cli stats | grep -E 'Temperatures|Fan'     # "Fan Control Mode: Curve"
 nvidia-smi --query-gpu=temperature.gpu,fan.speed --format=csv
 ```
 
 ## Troubleshooting
 
-- **`no encontré un display X con NV-CONTROL`**: Hyprland no está corriendo, o
-  Xwayland usa otro display. Probá `NVIDIA_FAN_DISPLAY=:1 ... --status`.
-- **El ajuste falla con `Authorization required`**: este Xwayland sí exige
-  cookie. Desde la sesión del usuario: `xhost +si:localuser:root` (paquete
-  `xorg-xhost`) y reintentar. Es lo mismo que hacía falta a mano.
-- **`nvidia-settings` no lista fans**: el driver no expone control de fan para
-  esa GPU (pasa en muchos dGPU de laptop). No hay nada que hacer por esta vía.
-- **Laptop**: el script se auto-omite (`chassis_type` 8/9/10/14) porque el fan
-  lo maneja el EC del fabricante. En la Legion la curva correcta es la de
-  `legion/` (`docs/legion/thermal.md`). Para forzar: `NVIDIA_FAN_FORCE=1`.
+- **`lactd no lista ninguna GPU NVIDIA`**: el daemon no levantó o no carga
+  NVML. `journalctl -u lactd -b`.
+- **La GUI no conecta con el daemon**: tu usuario tiene que estar en `wheel`
+  (o cambiar `daemon.admin_group`), y `lactd` tiene que estar activo.
+- **El fan no sigue la curva**: revisá que `fan_control_enabled: true` esté
+  bajo el ID correcto (`lact cli list`).
 
 ## Reversión
 
 ```bash
-sudo /usr/local/sbin/nvidia-fan-curve.sh --reset
-sudo rm -f /etc/sudoers.d/nvidia-fan-curve /usr/local/sbin/nvidia-fan-curve.sh
+sudo systemctl disable --now lactd   # el fan vuelve al firmware
+sudo pacman -Rns lact                # opcional
 ```
-
-El autostart de `hyprland.lua` no molesta si el script no existe (`[ -x ... ]`).
-
-## Alternativa con GUI
-
-`gwe` (AUR: `yay -S gwe`) trae un helper de polkit y un editor de curva; hace
-lo mismo sin mantener el script. La ventaja de este repo es que la curva queda
-versionada y no depende de abrir una app.
