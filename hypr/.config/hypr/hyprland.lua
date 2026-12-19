@@ -115,7 +115,12 @@ hl.on("hyprland.start", function()
     ]])
 end)
 hl.on("hyprland.start", function()
-    hl.exec_cmd("swaync")
+    -- GTK 4.24 le dice a Hyprland que swaync maneja su propio blur
+    -- (ext-background-effect) y nunca lo pide, así que Hyprland ignora el blur
+    -- de la regla "rice-glass-blur". Sin ese protocolo, la regla vuelve a
+    -- aplicar. Mismo arreglo para cuando lo levanta systemd (D-Bus):
+    -- swaync/.config/systemd/user/swaync.service.d/glass-blur.conf
+    hl.exec_cmd("GDK_WAYLAND_DISABLE=ext_background_effect_manager_v1 swaync")
 end)
 hl.on("hyprland.start", function()
     -- walker (SUPER+R) necesita elephant corriendo de fondo como backend de datos

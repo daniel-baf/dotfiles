@@ -59,6 +59,15 @@ El vidrio es el blur de Hyprland detrás de esas capas (`hl.layer_rule`
 texto (`text_shadow_color`, transparente en los otros dos modos). Para más o
 menos vidrio, cambiá el alfa de `window_bg_color` en `glass.css`.
 
+GTK 4.24 trae un protocolo (`ext-background-effect`) con el que la app le
+dice a Hyprland qué zona desenfocar; si la app lo activa, Hyprland ignora el
+blur de la regla de capa. walker lo pide él mismo con `backdrop-filter` en
+su tema. swaync nunca pide zona, así que arranca con
+`GDK_WAYLAND_DISABLE=ext_background_effect_manager_v1` (en `hyprland.lua` y
+en el drop-in `swaync/.config/systemd/user/swaync.service.d/glass-blur.conf`
+para cuando lo levanta D-Bus) y le aplica la regla. Waybar es GTK 3 y no
+tiene el problema.
+
 De paso, ese mismo script arregla que Chrome (y cualquier app GTK) detecte
 mal `prefers-color-scheme` en modo "system": sin `~/.config/gtk-{3,4}.0/settings.ini`
 (que no existe por defecto en Hyprland, sin xsettings daemon), GTK nunca se

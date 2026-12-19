@@ -587,6 +587,17 @@ say "==> Aplicando symlinks con Stow ($STOW_PACKAGES)..." "==> Applying symlinks
 cd "$DOTFILES_DIR"
 stow -v -t "$HOME" $STOW_PACKAGES
 
+# systemd ignora una carpeta de drop-ins (*.service.d) que sea un symlink, y
+# stow la deja así ("folding"). La convierte en carpeta real con los .conf
+# enlazados adentro (equivale a stow --no-folding solo para estas carpetas).
+for dropin in "$HOME"/.config/systemd/user/*.service.d; do
+    [ -L "$dropin" ] || continue
+    target="$(readlink -f "$dropin")"
+    rm "$dropin"
+    mkdir -p "$dropin"
+    ln -sr "$target"/* "$dropin"/
+done
+
 # ---------------------------------------------------------------------------
 # 6a. Generar ~/.config/theme/current.css + gtk-{3,4}.0/settings.ini según el
 #     modo oscuro/claro recién puesto por gsettings (paso 4). Selector de
