@@ -74,9 +74,6 @@ export NVM_DIR="$HOME/.nvm"
 [ -d "$HOME/.kimi-code/bin" ] && export PATH="$HOME/.kimi-code/bin:$PATH"
 
 
-# Added by Antigravity CLI installer
-export PATH="/home/daniel/.local/bin:$PATH"
-
 # -------------------------
 # -- direnv --
 # -------------------------
@@ -87,12 +84,9 @@ if command -v direnv >/dev/null 2>&1; then
     eval "$(direnv hook bash)"
 fi
 
-# kimi-code
-export PATH="/home/daniel/.kimi-code/bin:$PATH"
+# plugins de Claude Code
 export CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1
 export CLAUDE_CODE_PLUGIN_KEEP_MARKETPLACE_ON_FAILURE=1
 
 [ -f ~/.config/penpot/mcp.env ] && . ~/.config/penpot/mcp.env
-[ -f ~/.config/vantum/secrets.env ] && . ~/.config/vantum/secrets.env
-[ -f ~/.config/vantum/secrets.env ] && . ~/.config/vantum/secrets.env
 [ -f ~/.config/vantum/secrets.env ] && . ~/.config/vantum/secrets.env
