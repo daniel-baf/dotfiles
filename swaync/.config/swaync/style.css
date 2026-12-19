@@ -111,6 +111,19 @@ window, box, list, scrolledwindow, viewport {
     padding: 6px;
 }
 
+/* Título, cuerpo y hora con los colores del tema: swaync trae los suyos
+   (claros) y en el tema claro el texto quedaba blanco sobre gris claro. */
+.notification .summary {
+    color: @theme_fg_color;
+    font-weight: bold;
+}
+.notification .body {
+    color: @muted_fg_color;
+}
+.notification .time {
+    color: @dim_color;
+}
+
 .notification-default-action,
 .notification-action {
     color: @theme_fg_color;

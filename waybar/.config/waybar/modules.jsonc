@@ -35,13 +35,41 @@
 
     "clock": {
         "format": "󰅐 {:%H:%M  •  %a %d %b}",
-        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "calendar": {
+            "mode": "month",
+            "format": {
+                "months": "<span size='large'><b>{}</b></span>",
+                "weekdays": "<span fgalpha='55%'><b>{}</b></span>",
+                "days": "<span fgalpha='85%'>{}</span>",
+                "today": "<b><u>{}</u></b>"
+            }
+        },
+        "actions": {
+            "on-scroll-up": "shift_up",
+            "on-scroll-down": "shift_down",
+            "on-click-right": "shift_reset"
+        }
     },
 
     // Barra compacta (monitor vertical): solo la hora, la fecha en el tooltip
     "clock#compact": {
         "format": "󰅐 {:%H:%M}",
-        "tooltip-format": "<big>{:%A %d %B %Y}</big>\n<tt><small>{calendar}</small></tt>"
+        "tooltip-format": "<b>{:%A %d %B %Y}</b>\n\n<tt>{calendar}</tt>",
+        "calendar": {
+            "mode": "month",
+            "format": {
+                "months": "<span size='large'><b>{}</b></span>",
+                "weekdays": "<span fgalpha='55%'><b>{}</b></span>",
+                "days": "<span fgalpha='85%'>{}</span>",
+                "today": "<b><u>{}</u></b>"
+            }
+        },
+        "actions": {
+            "on-scroll-up": "shift_up",
+            "on-scroll-down": "shift_down",
+            "on-click-right": "shift_reset"
+        }
     },
 
     // Sistema: se ve la GPU; al pasar el mouse se despliegan CPU y RAM
