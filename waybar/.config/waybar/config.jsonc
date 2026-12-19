@@ -20,6 +20,7 @@
         "custom/capslock",
         "custom/numlock",
         "pulseaudio",
+        "custom/hyprmic",
         "battery",
         "custom/hyprscreen",
         "custom/idle",
@@ -144,6 +145,22 @@
         "on-click-right": "hyprscreen-gui",
         "on-scroll-up": "hyprscreen brightness +5; pkill -RTMIN+10 waybar",
         "on-scroll-down": "hyprscreen brightness -5; pkill -RTMIN+10 waybar",
+        "tooltip": true
+    },
+
+    // Micrófono (hyprmic + EasyEffects): click alterna el procesado (o arranca
+    // EasyEffects si no corre), click derecho cambia de preset, click medio
+    // silencia, scroll cambia la ganancia. hyprmic manda RTMIN+11 al cambiar.
+    "custom/hyprmic": {
+        "exec": "hyprmic status --waybar",
+        "return-type": "json",
+        "interval": 5,
+        "signal": 11,
+        "on-click": "hyprmic toggle || hyprmic start",
+        "on-click-right": "hyprmic preset next",
+        "on-click-middle": "hyprmic mute",
+        "on-scroll-up": "hyprmic gain +5",
+        "on-scroll-down": "hyprmic gain -5",
         "tooltip": true
     },
 
