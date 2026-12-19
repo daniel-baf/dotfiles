@@ -72,3 +72,27 @@ export NVM_DIR="$HOME/.nvm"
 
 # kimi-code
 [ -d "$HOME/.kimi-code/bin" ] && export PATH="$HOME/.kimi-code/bin:$PATH"
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/daniel/.local/bin:$PATH"
+
+# -------------------------
+# -- direnv --
+# -------------------------
+# Carga/descarga el .envrc de cada carpeta al entrar/salir. Lo usa install.sh
+# para fijar GH_TOKEN en la carpeta de la cuenta alternativa de GitHub (ej.
+# ~/vantum) y que `gh` use esa cuenta ahí y la personal en el resto.
+if command -v direnv >/dev/null 2>&1; then
+    eval "$(direnv hook bash)"
+fi
+
+# kimi-code
+export PATH="/home/daniel/.kimi-code/bin:$PATH"
+export CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1
+export CLAUDE_CODE_PLUGIN_KEEP_MARKETPLACE_ON_FAILURE=1
+
+[ -f ~/.config/penpot/mcp.env ] && . ~/.config/penpot/mcp.env
+[ -f ~/.config/vantum/secrets.env ] && . ~/.config/vantum/secrets.env
+[ -f ~/.config/vantum/secrets.env ] && . ~/.config/vantum/secrets.env
+[ -f ~/.config/vantum/secrets.env ] && . ~/.config/vantum/secrets.env
