@@ -66,11 +66,24 @@ window#waybar {
 }
 
 #cpu, #memory, #pulseaudio, #battery,
-#custom-capslock, #custom-numlock, #custom-theme-toggle, #custom-idle,
-#custom-hyprscreen,
-#custom-hyprmic {
+#custom-theme-toggle, #custom-idle,
+#custom-hyprmic,
+#custom-quick {
     padding: 0 8px;
     color: @theme_fg_color;
+}
+
+/* Grupos desplegables (group/system, group/quick): la cabeza se ve siempre,
+   el resto aparece al pasar el mouse; los hijos van un poco más tenues para
+   que se lea qué es la cabeza del grupo. */
+#system, #quick {
+    padding: 0 2px;
+}
+.drawer-child {
+    color: alpha(@theme_fg_color, 0.85);
+}
+#custom-quick:hover, #custom-nvidia:hover {
+    color: @accent_bg_color;
 }
 
 /* burbujita de notificaciones: campana + cantidad en una píldora redonda
@@ -103,28 +116,17 @@ window#waybar {
     color: @success_color;
 }
 
-#custom-capslock.on, #custom-numlock.on {
+/* GPU >= 75 °C / >= 85 °C, CPU >= 70 % / 90 %, RAM >= 80 % / 90 % */
+#custom-nvidia.warning, #cpu.warning, #memory.warning {
     color: @warning_color;
 }
-
-#custom-capslock.off, #custom-numlock.off {
-    color: @border_color_soft;
+#custom-nvidia.critical, #cpu.critical, #memory.critical,
+#custom-nvidia.offline {
+    color: @error_bg_color;
 }
 
 /* bloqueo automático desactivado (cafeína): resaltado para no olvidarlo */
 #custom-idle.off {
-    color: @warning_color;
-}
-
-/* hyprscreen: filtro nocturno activo / ajuste manual / apagado o daemon caído */
-#custom-hyprscreen.night {
-    color: @accent_color;
-}
-#custom-hyprscreen.manual {
-    color: @theme_fg_color;
-    font-weight: bold;
-}
-#custom-hyprscreen.off, #custom-hyprscreen.offline {
     color: @warning_color;
 }
 
@@ -138,6 +140,19 @@ window#waybar {
 
 #tray {
     padding: 0 8px 0 4px;
+}
+
+/* Barra compacta (monitor vertical, layout "compact" de hyprbar): menos aire */
+window#waybar.hyprbar-compact .modules-left,
+window#waybar.hyprbar-compact .modules-center,
+window#waybar.hyprbar-compact .modules-right {
+    padding: 0 3px;
+}
+window#waybar.hyprbar-compact #clock,
+window#waybar.hyprbar-compact #custom-hyprmic,
+window#waybar.hyprbar-compact #custom-quick,
+window#waybar.hyprbar-compact #custom-nvidia {
+    padding: 0 6px;
 }
 
 #tray > .passive {

@@ -65,7 +65,12 @@ timeout 3 hyprctl eval "hl.config({ general = { col = { active_border = { colors
 # swaync ni D-Bus de sesión) swaync-client espera para siempre al daemon y
 # cuelga el instalador -- así se corta a los 3 s y sigue.
 timeout 3 swaync-client --reload-css >/dev/null 2>&1 || true
-(pkill waybar || true; sleep 0.2; setsid waybar >/dev/null 2>&1 &) &
+# hyprbar relanza Waybar con la config por monitor; sin hyprbar, waybar a secas
+if command -v hyprbar >/dev/null 2>&1; then
+    (hyprbar start >/dev/null 2>&1 &) &
+else
+    (pkill waybar || true; sleep 0.2; setsid waybar >/dev/null 2>&1 &) &
+fi
 disown
 (pkill -f 'walker --gapplication-service' || true; sleep 0.2; setsid walker --gapplication-service >/dev/null 2>&1 &) &
 disown

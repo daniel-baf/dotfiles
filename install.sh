@@ -238,12 +238,15 @@ paru -S --needed --noconfirm walker wlogout nwg-displays pwvucontrol \
 #     hyprmic: procesado del micro estilo Blue VO!CE con EasyEffects (Waybar
 #     custom/hyprmic + 'hyprmic start' en el autostart); script de Bash, sus
 #     dependencias (easyeffects, lsp-plugins-lv2, calf, jq) las trae makepkg.
+#     hyprbar: una barra de Waybar por monitor (layouts.json), menú con walker
+#     y daemon que la rearma al conectar/rotar monitores. Rust.
 # ---------------------------------------------------------------------------
-say "==> Instalando hyprscreen, hyprtablet y hyprmic..." "==> Installing hyprscreen, hyprtablet and hyprmic..."
+say "==> Instalando hyprscreen, hyprtablet, hyprmic y hyprbar..." "==> Installing hyprscreen, hyprtablet, hyprmic and hyprbar..."
 sudo pacman -S --needed --noconfirm cargo gtk4 libadwaita
 install_github_pkg hyprscreen-git https://github.com/daniel-baf/hyprscreen
 install_github_pkg hyprtablet-git https://github.com/daniel-baf/hyprtablet
 install_github_pkg hyprmic-git https://github.com/daniel-baf/hyprmic
+install_github_pkg hyprbar-git https://github.com/daniel-baf/hyprbar
 
 # ---------------------------------------------------------------------------
 # 3a. NetworkManager y sincronización horaria

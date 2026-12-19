@@ -1,8 +1,11 @@
 // ~/.config/waybar/config.jsonc — gestionado desde ~/dotfiles (Stow)
-// Estilo "isla flotante": la ventana de waybar es transparente y cada grupo
-// de módulos (izquierda/centro/derecha) es un chip redondeado aparte -- ver
-// style.css (".modules-left/center/right").
+// Respaldo para "waybar" a secas: una sola barra "full" en todos los monitores.
+// Lo normal es "hyprbar daemon" (autostart de Hyprland), que genera una barra
+// por monitor a partir de layouts.json + modules.jsonc: no edites los módulos acá.
 {
+    "include": [
+        "~/.config/waybar/modules.jsonc"
+    ],
     "layer": "top",
     "position": "top",
     "height": 40,
@@ -10,169 +13,22 @@
     "margin-left": 10,
     "margin-right": 10,
     "spacing": 4,
-
-    "modules-left": ["custom/logo", "hyprland/workspaces", "hyprland/window"],
-    "modules-center": ["custom/media", "clock"],
+    "modules-left": [
+        "custom/logo",
+        "hyprland/workspaces",
+        "hyprland/window"
+    ],
+    "modules-center": [
+        "custom/media",
+        "clock"
+    ],
     "modules-right": [
-        "custom/nvidia",
-        "cpu",
-        "memory",
-        "custom/capslock",
-        "custom/numlock",
+        "group/system",
         "pulseaudio",
         "custom/hyprmic",
         "battery",
-        "custom/hyprscreen",
-        "custom/idle",
+        "group/quick",
         "custom/notifications",
-        "custom/theme-toggle",
         "tray"
-    ],
-
-    "custom/logo": {
-        "format": "",
-        "on-click": "walker",
-        "tooltip": false
-    },
-
-    "hyprland/workspaces": {
-        "format": "{name}",
-        "on-click": "activate"
-    },
-
-    "hyprland/window": {
-        "max-length": 40,
-        "separate-outputs": true
-    },
-
-    "custom/media": {
-        "exec": "playerctl -a metadata --format '{{status}} {{artist}} - {{title}}' -F 2>/dev/null",
-        "format": "{}",
-        "max-length": 40,
-        "on-click": "playerctl play-pause",
-        "on-scroll-up": "playerctl next",
-        "on-scroll-down": "playerctl previous"
-    },
-
-    "clock": {
-        "format": " {:%H:%M  •  %a %d %b}",
-        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
-    },
-
-    "cpu": {
-        "format": " {usage}%",
-        "interval": 5
-    },
-
-    "memory": {
-        "format": " {percentage}%",
-        "interval": 5
-    },
-
-    "custom/nvidia": {
-        "exec": "~/.config/waybar/scripts/nvidia.sh",
-        "return-type": "json",
-        "interval": 5
-    },
-
-    "custom/capslock": {
-        "exec": "~/.config/waybar/scripts/capslock.sh",
-        "return-type": "json",
-        "interval": 1
-    },
-
-    "custom/numlock": {
-        "exec": "~/.config/waybar/scripts/numlock.sh",
-        "return-type": "json",
-        "interval": 1
-    },
-
-    "pulseaudio": {
-        "format": "{icon} {volume}%",
-        "format-muted": " muted",
-        "format-icons": {
-            "default": ["", "", ""]
-        },
-        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
-        "on-click-right": "pwvucontrol",
-        "scroll-step": 5
-    },
-
-    "battery": {
-        "format": "{icon} {capacity}%",
-        "format-charging": " {capacity}%",
-        "format-icons": ["", "", "", "", ""],
-        "states": {
-            "warning": 20,
-            "critical": 10
-        }
-    },
-
-    "custom/notifications": {
-        "exec": "swaync-client -swb",
-        "return-type": "json",
-        "format": "{icon} {text}",
-        "format-icons": {
-            "notification": "",
-            "none": "",
-            "dnd-notification": "",
-            "dnd-none": ""
-        },
-        "on-click": "swaync-client -t -sw",
-        "escape": true
-    },
-
-    // Bloqueo automático: click activa/desactiva, click derecho elige minutos.
-    // El script manda RTMIN+9 a waybar al cambiar ("signal") para refrescar al instante.
-    "custom/idle": {
-        "exec": "~/.config/hypr/scripts/idle-lock.sh status",
-        "return-type": "json",
-        "interval": 30,
-        "signal": 9,
-        "on-click": "~/.config/hypr/scripts/idle-lock.sh toggle",
-        "on-click-right": "~/.config/hypr/scripts/idle-lock.sh menu",
-        "tooltip": true
-    },
-
-    // Brillo y luz azul (hyprscreen): click alterna, click derecho abre la app,
-    // scroll cambia el brillo. RTMIN+10 refresca el módulo al instante.
-    "custom/hyprscreen": {
-        "exec": "hyprscreen status --waybar",
-        "return-type": "json",
-        "interval": 10,
-        "signal": 10,
-        "on-click": "hyprscreen toggle; pkill -RTMIN+10 waybar",
-        "on-click-right": "hyprscreen-gui",
-        "on-scroll-up": "hyprscreen brightness +5; pkill -RTMIN+10 waybar",
-        "on-scroll-down": "hyprscreen brightness -5; pkill -RTMIN+10 waybar",
-        "tooltip": true
-    },
-
-    // Micrófono (hyprmic + EasyEffects): click alterna el procesado (o arranca
-    // EasyEffects si no corre), click derecho cambia de preset, click medio
-    // silencia, scroll cambia la ganancia. hyprmic manda RTMIN+11 al cambiar.
-    "custom/hyprmic": {
-        "exec": "hyprmic status --waybar",
-        "return-type": "json",
-        "interval": 5,
-        "signal": 11,
-        "on-click": "hyprmic toggle || hyprmic start",
-        "on-click-right": "hyprmic preset next",
-        "on-click-middle": "hyprmic mute",
-        "on-scroll-up": "hyprmic gain +5",
-        "on-scroll-down": "hyprmic gain -5",
-        "tooltip": true
-    },
-
-    "custom/theme-toggle": {
-        "exec": "~/.config/waybar/scripts/theme-status.sh",
-        "return-type": "json",
-        "interval": 2,
-        "on-click": "~/.config/hypr/scripts/toggle-theme.sh",
-        "tooltip": true
-    },
-
-    "tray": {
-        "spacing": 8
-    }
+    ]
 }
