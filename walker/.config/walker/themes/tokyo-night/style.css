@@ -48,6 +48,9 @@ scrollbar {
     0 19px 38px rgba(0, 0, 0, 0.3),
     0 15px 12px rgba(0, 0, 0, 0.22);
   background: @window_bg_color;
+  /* blur del modo vidrio: walker le pide a Hyprland esta zona
+     (ext-background-effect); sin esto ignora la regla de capa */
+  backdrop-filter: blur(16px);
   padding: 16px;
   border-radius: 14px;
   border: 1px solid @border_color_soft;

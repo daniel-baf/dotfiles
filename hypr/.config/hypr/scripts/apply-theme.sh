@@ -1,10 +1,10 @@
 #!/bin/bash
 # ~/.config/hypr/scripts/apply-theme.sh — gestionado desde ~/dotfiles (Stow)
 #
-# Idempotente: lee el modo actual (gsettings org.gnome.desktop.interface
-# color-scheme -- ÚNICA fuente de verdad, no hay archivo de estado aparte) y
+# Idempotente: lee el modo actual (dark, light o glass -- ver theme-mode.sh:
+# ~/.local/state/rice/theme, o gsettings color-scheme si no existe) y
 # reaplica esa paleta a todo lo que no la retoma solo. Lo llaman:
-#   - toggle-theme.sh, después de invertir el valor en gsettings.
+#   - toggle-theme.sh, después de pasar al siguiente modo.
 #   - hyprland.lua en cada arranque de Hyprland (los bordes/sombra que
 #     hyprctl keyword cambia en caliente no persisten solos entre sesiones).
 #
@@ -16,14 +16,25 @@
 # escribe cada vez, así queda sincronizada con el toggle del rice.
 set -e
 
-scheme=$(timeout 3 gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null | tr -d "'")
-if [ "$scheme" = "prefer-light" ]; then
-    mode="light"
+# shellcheck source=theme-mode.sh
+. "$(dirname "$0")/theme-mode.sh"
+mode="$(theme_mode)"
+kitty_mode="$mode"
+if [ "$mode" = "light" ]; then
     prefer_dark=0
     border_active_1="rgba(2e7de9ee)"
     border_active_2="rgba(9854f1ee)"
     border_inactive="rgba(c4c8daaa)"
     shadow_color="0xeee1e2e7"
+elif [ "$mode" = "glass" ]; then
+    # Vidrio: base oscura translúcida (apps GTK en oscuro, kitty con el tema
+    # oscuro) y bordes de ventana blancos/azules semitransparentes.
+    prefer_dark=1
+    kitty_mode="dark"
+    border_active_1="rgba(ffffff99)"
+    border_active_2="rgba(8fb4ffcc)"
+    border_inactive="rgba(ffffff26)"
+    shadow_color="0x55000000"
 else
     mode="dark"
     prefer_dark=1
@@ -38,7 +49,7 @@ ln -sf "$HOME/.config/theme/$mode.css" "$HOME/.config/theme/current.css"
 
 # 2. Kitty (aplica a ventanas nuevas; las abiertas se quedan con el tema con
 #    el que arrancaron -- no hay listen_on compartido para remote-control)
-ln -sf "$HOME/.config/kitty/theme/$mode.conf" "$HOME/.config/kitty/theme/current.conf"
+ln -sf "$HOME/.config/kitty/theme/$kitty_mode.conf" "$HOME/.config/kitty/theme/current.conf"
 
 # 3. GTK settings.ini -- lo que realmente arregla prefers-color-scheme en
 #    Chrome y cualquier app GTK3/4. Machine-local, fuera del repo (mismo
@@ -75,4 +86,4 @@ disown
 (pkill -f 'walker --gapplication-service' || true; sleep 0.2; setsid walker --gapplication-service >/dev/null 2>&1 &) &
 disown
 
-timeout 3 notify-send "Tema" "Modo: $mode" 2>/dev/null || true
+timeout 3 notify-send "Tema" "Modo: $(theme_label "$mode")" 2>/dev/null || true

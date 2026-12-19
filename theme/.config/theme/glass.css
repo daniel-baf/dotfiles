@@ -1,0 +1,20 @@
+/* ~/.config/theme/glass.css — modo "vidrio" (glassmorphism), gestionado desde ~/dotfiles (Stow)
+ *
+ * Fondo oscuro muy transparente: el vidrio lo hace el blur de Hyprland detrás
+ * de waybar, swaync, walker y wlogout (hl.layer_rule en hyprland.lua, con
+ * ignore_alpha para no desenfocar los huecos transparentes). Texto claro con
+ * sombra (text_shadow_color) para que se lea sobre cualquier wallpaper.
+ * Mismas variables que dark.css/light.css. */
+@define-color window_bg_color rgba(18, 20, 32, 0.38);
+@define-color theme_fg_color #eef1ff;
+@define-color accent_bg_color #8fb4ff;
+@define-color accent2_color #c9b2ff;
+@define-color border_color rgba(255, 255, 255, 0.16);
+@define-color border_color_soft rgba(255, 255, 255, 0.28);
+@define-color error_bg_color #ff8fa8;
+@define-color success_color #b5e8a0;
+@define-color warning_color #ffd68a;
+@define-color dim_color rgba(238, 241, 255, 0.50);
+@define-color muted_fg_color rgba(238, 241, 255, 0.78);
+@define-color on_accent_color #10121c;
+@define-color text_shadow_color rgba(0, 0, 0, 0.55);

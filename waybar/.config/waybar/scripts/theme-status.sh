@@ -1,15 +1,15 @@
 #!/bin/bash
-# Estado del módulo custom/theme-toggle de Waybar. Fuente de verdad única:
-# gsettings org.gnome.desktop.interface color-scheme -- ver
-# ~/.config/hypr/scripts/apply-theme.sh, que es quien la cambia.
+# Estado del módulo custom/theme-toggle de Waybar: oscuro / claro / vidrio.
+# El modo lo da ~/.config/hypr/scripts/theme-mode.sh (lo cambia toggle-theme.sh).
 #
-# Íconos con \uXXXX (nf-fa-moon-o / nf-fa-sun-o): escritos como el glyph
-# literal se pierden en algunos editores/pipes -- con el escape and\u no hay
-# ambigüedad de bytes.
-scheme=$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null)
+# Íconos con \U (nf-fa-moon-o, nf-fa-sun-o, nf-md-blur): escritos como el
+# glyph literal se pierden en algunos editores/pipes.
+# shellcheck source=/dev/null
+. "$HOME/.config/hypr/scripts/theme-mode.sh"
 
-if [ "$scheme" = "'prefer-light'" ]; then
-    printf '{"text":"","tooltip":"Tema: claro (click para pasar a oscuro)"}\n'
-else
-    printf '{"text":"","tooltip":"Tema: oscuro (click para pasar a claro)"}\n'
-fi
+case "$(theme_mode)" in
+    light) icon=$'\uf185' tip="Tema: claro (click para pasar a vidrio)" ;;
+    glass) icon=$'\U000F00B5' tip="Tema: vidrio (click para pasar a oscuro)" ;;
+    *) icon=$'\uf186' tip="Tema: oscuro (click para pasar a claro)" ;;
+esac
+printf '{"text":"%s","tooltip":"%s","class":"%s"}\n' "$icon" "$tip" "$(theme_mode)"

@@ -24,3 +24,5 @@
 @define-color dim_color #545c7e;
 @define-color muted_fg_color #a9b1d6;
 @define-color on_accent_color #1a1b26;
+/* Sombra de texto: solo el modo vidrio la usa (glass.css); acá transparente */
+@define-color text_shadow_color rgba(0, 0, 0, 0);
