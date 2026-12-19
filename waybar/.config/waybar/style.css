@@ -15,6 +15,19 @@ window#waybar {
     background: transparent;
 }
 
+/* Tooltips (calendario, GPU, micrófono...) con los colores del tema: sin esto
+   GTK usa los de Adwaita oscuro y en el tema claro queda texto blanco sobre
+   gris claro. */
+tooltip {
+    background: @window_bg_color;
+    border: 1px solid alpha(@accent_bg_color, 0.35);
+    border-radius: 12px;
+}
+tooltip label {
+    color: @theme_fg_color;
+    padding: 4px 6px;
+}
+
 .modules-left,
 .modules-center,
 .modules-right {
@@ -132,7 +145,7 @@ window#waybar {
 
 /* hyprmic: procesando / en crudo (bypass) / silenciado o EasyEffects caído */
 #custom-hyprmic.on {
-    color: @accent_color;
+    color: @accent_bg_color;
 }
 #custom-hyprmic.muted, #custom-hyprmic.offline {
     color: @warning_color;
