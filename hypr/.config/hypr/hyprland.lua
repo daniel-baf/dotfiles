@@ -82,7 +82,10 @@ local menu        = "walker"
 -------------------
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("pkill waybar; waybar")
+    -- hyprbar: una barra de Waybar por monitor (full en horizontal, compact en
+    -- vertical, elegible con SUPER+SHIFT+B) y la rearma al conectar/rotar monitores;
+    -- sin hyprbar instalado (o si falla al arrancar) queda waybar a secas
+    hl.exec_cmd("pkill waybar; hyprbar daemon || waybar")
 end)
 hl.on("hyprland.start", function()
     -- hyprscreen: brillo y luz azul con horarios (Waybar custom/hyprscreen, app: hyprscreen-gui)
@@ -275,6 +278,7 @@ hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(terminal .. " btop"))
+hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("hyprbar menu"))  -- qué barra va en cada monitor
 
 -- Focus
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "l" }))
