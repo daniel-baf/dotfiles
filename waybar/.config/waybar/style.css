@@ -67,7 +67,8 @@ window#waybar {
 
 #cpu, #memory, #pulseaudio, #battery,
 #custom-capslock, #custom-numlock, #custom-theme-toggle, #custom-idle,
-#custom-hyprscreen {
+#custom-hyprscreen,
+#custom-hyprmic {
     padding: 0 8px;
     color: @theme_fg_color;
 }
@@ -124,6 +125,14 @@ window#waybar {
     font-weight: bold;
 }
 #custom-hyprscreen.off, #custom-hyprscreen.offline {
+    color: @warning_color;
+}
+
+/* hyprmic: procesando / en crudo (bypass) / silenciado o EasyEffects caído */
+#custom-hyprmic.on {
+    color: @accent_color;
+}
+#custom-hyprmic.muted, #custom-hyprmic.offline {
     color: @warning_color;
 }
 

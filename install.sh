@@ -235,11 +235,15 @@ paru -S --needed --noconfirm walker wlogout nwg-displays pwvucontrol \
 #     custom/hyprscreen + daemon en el autostart de Hyprland) y hyprtablet
 #     (mapear la tableta a un monitor). Rust + GTK4/libadwaita, se construyen
 #     desde GitHub con makepkg (el AUR tiene el registro cerrado).
+#     hyprmic: procesado del micro estilo Blue VO!CE con EasyEffects (Waybar
+#     custom/hyprmic + 'hyprmic start' en el autostart); script de Bash, sus
+#     dependencias (easyeffects, lsp-plugins-lv2, calf, jq) las trae makepkg.
 # ---------------------------------------------------------------------------
-say "==> Instalando hyprscreen y hyprtablet..." "==> Installing hyprscreen and hyprtablet..."
+say "==> Instalando hyprscreen, hyprtablet y hyprmic..." "==> Installing hyprscreen, hyprtablet and hyprmic..."
 sudo pacman -S --needed --noconfirm cargo gtk4 libadwaita
 install_github_pkg hyprscreen-git https://github.com/daniel-baf/hyprscreen
 install_github_pkg hyprtablet-git https://github.com/daniel-baf/hyprtablet
+install_github_pkg hyprmic-git https://github.com/daniel-baf/hyprmic
 
 # ---------------------------------------------------------------------------
 # 3a. NetworkManager y sincronización horaria

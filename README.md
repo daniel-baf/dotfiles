@@ -9,7 +9,7 @@ Config de Hyprland (Legion Pro 7, solo NVIDIA) gestionada con [GNU Stow](https:/
 | `git`     | `~/.gitconfig` (sin datos personales, ver abajo) |
 | `kitty`   | Terminal, tema Tokyo Night                       |
 | `hypr`    | `hyprland.lua`, `hyprlock`, `hypridle` (generado por `scripts/idle-lock.sh`), `hyprpaper` |
-| `waybar`  | Barra superior (incluye el botón de tema oscuro/claro) |
+| `waybar`  | Barra superior (incluye el botón de tema oscuro/claro y el micrófono de [hyprmic](https://github.com/daniel-baf/hyprmic): click procesado on/off, click derecho preset, click medio mute, scroll ganancia; `SUPER + F9/F10/F11` procesado/preset/escucharte) |
 | `theme`   | Paleta compartida oscura/clara (Tokyo Night / Tokyo Night Day) que importan waybar, swaync, wlogout y walker |
 | `walker`  | Launcher (`SUPER + R`)                           |
 | `swaync`  | Notificaciones                                   |
