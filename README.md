@@ -37,15 +37,27 @@ guardado en este repo.
 Después de correrlo: **cerrá sesión y volvé a entrar a Hyprland** (el cambio de
 `hyprland.conf` a `hyprland.lua` no se aplica con `hyprctl reload`).
 
-## Tema oscuro/claro
+## Tema: oscuro, claro y vidrio
 
-Botón en la punta derecha de waybar (ícono de luna/sol) togglea entre Tokyo
-Night (oscuro) y Tokyo Night Day (claro) en waybar, swaync, wlogout, walker
-y kitty (esto último solo afecta a ventanas nuevas). La fuente de verdad es
-`gsettings org.gnome.desktop.interface color-scheme`; todo lo demás lo
-reaplica `~/.config/hypr/scripts/apply-theme.sh` (idempotente, también corre
-solo en cada arranque de Hyprland para que los bordes de ventana no vuelvan
-a oscuro en cada relogin).
+Botón en la punta derecha de waybar (dentro del engranaje de ajustes rápidos)
+pasa por tres modos: oscuro (Tokyo Night) → claro (Tokyo Night Day) → vidrio
+(translúcido con blur, `theme/glass.css`) → oscuro. Se aplica a waybar,
+swaync, wlogout, walker, los bordes de ventana de Hyprland y kitty (esto
+último solo a ventanas nuevas; en vidrio kitty usa el tema oscuro). Directo a
+un modo: `~/.config/hypr/scripts/toggle-theme.sh dark|light|glass`.
+
+El modo vive en `~/.local/state/rice/theme` (de la máquina, fuera del repo;
+lo leen `theme-mode.sh` y sus usuarios) y `gsettings
+org.gnome.desktop.interface color-scheme` se mantiene en sincronía para las
+apps (`prefer-light` en claro, `prefer-dark` en oscuro y vidrio). Todo lo
+demás lo reaplica `~/.config/hypr/scripts/apply-theme.sh` (idempotente,
+también corre solo en cada arranque de Hyprland para que los bordes de
+ventana no vuelvan a oscuro en cada relogin).
+
+El vidrio es el blur de Hyprland detrás de esas capas (`hl.layer_rule`
+"rice-glass-blur" en `hyprland.lua`) con un fondo al 38 % y sombra en el
+texto (`text_shadow_color`, transparente en los otros dos modos). Para más o
+menos vidrio, cambiá el alfa de `window_bg_color` en `glass.css`.
 
 De paso, ese mismo script arregla que Chrome (y cualquier app GTK) detecte
 mal `prefers-color-scheme` en modo "system": sin `~/.config/gtk-{3,4}.0/settings.ini`

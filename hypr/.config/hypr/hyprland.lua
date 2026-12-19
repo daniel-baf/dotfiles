@@ -345,6 +345,18 @@ hl.bind("XF86AudioStop", hl.dsp.exec_cmd("playerctl stop"),       { locked = tru
 ---- WINDOWS Y WORKSPACES -----
 --------------------------------
 
+-- Blur detrás de las capas del rice (waybar -- sus capas se llaman
+-- hyprbar-full/hyprbar-compact con hyprbar --, swaync, walker y wlogout): es
+-- lo que hace "vidrio" al modo glass (theme/glass.css, fondo al 38 %). En
+-- oscuro/claro los fondos son casi opacos y casi no se nota. ignore_alpha:
+-- no desenfoca los huecos transparentes entre las islas de waybar.
+hl.layer_rule({
+    name  = "rice-glass-blur",
+    match = { namespace = "^(waybar|hyprbar-.*|swaync-control-center|swaync-notification-window|walker|logout_dialog)$" },
+    blur  = true,
+    ignore_alpha = 0.2,
+})
+
 -- Ignora eventos de "maximize" de apps (recomendado por el ejemplo oficial de Hyprland)
 hl.window_rule({
     name  = "suppress-maximize-events",

@@ -113,6 +113,12 @@ window, box, list, scrolledwindow, viewport {
 
 /* Título, cuerpo y hora con los colores del tema: swaync trae los suyos
    (claros) y en el tema claro el texto quedaba blanco sobre gris claro. */
+/* en vidrio separa el texto del wallpaper; transparente en oscuro/claro */
+.notification label,
+.control-center label {
+    text-shadow: 0 1px 2px @text_shadow_color;
+}
+
 .notification .summary {
     color: @theme_fg_color;
     font-weight: bold;
