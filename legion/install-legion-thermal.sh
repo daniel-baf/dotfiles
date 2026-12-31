@@ -5,7 +5,8 @@
 # Diagnóstico completo, limitaciones y cómo revertir: docs/legion/thermal.md.
 #
 # Qué hace (todo idempotente, se puede correr las veces que sea):
-#   1. tlp (repo oficial) con política EPP/boost distinta para AC y batería.
+#   1. tlp (repo oficial) con política EPP/boost distinta para AC y batería,
+#      sin ahorro de energía en el puerto Ethernet (si no, no detecta el cable).
 #   2. LenovoLegionLinux por AUR (módulo DKMS legion_laptop + legion_cli):
 #      telemetría real de fans/CPU/GPU y escritura de la curva del EC.
 #   3. Blacklist de yogafan y lenovo_wmi_gamezone (conflicto con legion_laptop).
@@ -48,7 +49,25 @@ step "Configurando TLP (EPP balance_power en AC / power en batería, boost off e
 set_tlp_kv CPU_ENERGY_PERF_POLICY_ON_AC balance_power
 set_tlp_kv CPU_ENERGY_PERF_POLICY_ON_BAT power
 set_tlp_kv CPU_BOOST_ON_BAT 0
+
+# El Ethernet Realtek (r8169) suspendido por TLP no despierta al enchufar un
+# cable: queda en NO-CARRIER. La dirección PCI se busca por driver porque puede
+# cambiar entre máquinas o al agregar un disco.
+eth_pci=""
+for dev in /sys/bus/pci/drivers/r8169/0000:*; do
+    [ -e "$dev" ] || continue
+    addr="${dev##*/}"
+    eth_pci="${eth_pci:+$eth_pci }${addr#0000:}"
+done
+if [ -n "$eth_pci" ]; then
+    step "Desactivando el ahorro de energía del Ethernet ($eth_pci)..."
+    set_tlp_kv RUNTIME_PM_DISABLE "\"$eth_pci\""
+else
+    warn "No encontré un Ethernet r8169: no se toca su ahorro de energía."
+fi
+
 sudo systemctl enable --now tlp
+sudo tlp start >/dev/null || warn "No se pudo aplicar TLP ahora; se aplica al reiniciar."
 
 # ---------------------------------------------------------------------------
 # 2. LenovoLegionLinux (AUR): DKMS + legion_cli

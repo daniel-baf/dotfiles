@@ -35,6 +35,10 @@ opcionalmente desde `install.sh` si detecta la 16ARX8 por DMI:
    `energy_performance_available_preferences`
    (`default performance balance_performance balance_power power custom`);
    `balance` a secas es de Intel/EPB y da `Invalid argument`.
+   También `RUNTIME_PM_DISABLE="05:00.0"` (la dirección se detecta sola): sin
+   esto TLP suspende el Ethernet Realtek (`r8169`) en batería y el puerto no
+   detecta el cable al enchufarlo (`NO-CARRIER`). Verificar:
+   `cat /sys/class/net/enp5s0/device/power/control` → `on`.
 2. **LenovoLegionLinux** (AUR: `lenovolegionlinux-dkms-git` +
    `lenovolegionlinux-git`): módulo `legion_laptop` que habla con el EC.
    Da telemetría real (`legion_hwmon`: RPM de ambos fans + temps CPU/GPU/IC) y
@@ -164,7 +168,7 @@ sudo systemctl disable --now legion-fancurve.service tlp
 sudo rm /etc/systemd/system/legion-fancurve.service /usr/local/sbin/legion-fancurve.sh \
         /etc/modprobe.d/blacklist-lenovo-mainline.conf
 sudo paru -R lenovolegionlinux-dkms-git lenovolegionlinux-git
-# Limpiar las 3 directivas de /etc/tlp.conf (o desinstalar tlp) y sacar
+# Limpiar las 4 directivas de /etc/tlp.conf (o desinstalar tlp) y sacar
 # nvme_core.default_ps_max_latency_us del cmdline de Limine (hay backup
 # .bak-dotfiles). La curva del EC vuelve a stock con Fn+Q o un reboot.
 ```
